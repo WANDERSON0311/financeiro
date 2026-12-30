@@ -39,12 +39,18 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    // Proxy/reverse-proxy hosts (v0 preview, Vercel sandbox deployments) forward the
+    // public hostname, so Vite's host check rejects them with 403 unless allowed.
     server: {
+      allowedHosts: ['.vercel.run', '.vercel.app', '.v0.build'],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+    preview: {
+      allowedHosts: ['.vercel.run', '.vercel.app', '.v0.build'],
     },
   };
 });
