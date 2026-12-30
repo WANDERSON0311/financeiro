@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Household account metadata isolated per authenticated owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "createdAt", "updatedAt"]
+    },
+    "FinanceSettings": {
+      "title": "FinanceSettings",
+      "description": "Global 2027 plan settings including Caixa installment simulator parameters.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "householdName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "year": { "type": "number" },
+        "caixaTotal": { "type": "number" },
+        "caixaInstallments": { "type": "number" },
+        "caixaMonthlyRate": { "type": "number" },
+        "caixaStartMonth": { "type": "number" },
+        "caixaDueDay": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "householdName",
+        "year",
+        "caixaTotal",
+        "caixaInstallments",
+        "caixaMonthlyRate",
+        "caixaStartMonth",
+        "caixaDueDay",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlyConfig": {
+      "title": "MonthlyConfig",
+      "description": "Monthly salary, VA allowance, and Caixa payment flag for one month of 2027.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthIndex": { "type": "number" },
+        "year": { "type": "number" },
+        "salaryWanderson": { "type": "number" },
+        "salaryLeticia": { "type": "number" },
+        "extraIncome": { "type": "number" },
+        "vaLeticia": { "type": "number" },
+        "vaWanderson": { "type": "number" },
+        "caixaPaid": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "monthIndex",
+        "year",
+        "salaryWanderson",
+        "salaryLeticia",
+        "extraIncome",
+        "vaLeticia",
+        "vaWanderson",
+        "caixaPaid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpenseItem": {
+      "title": "ExpenseItem",
+      "description": "Single monthly bill, loan, card statement, or installment expense.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthIndex": { "type": "number" },
+        "category": { "type": "string", "enum": ["EMPRÉSTIMOS", "CARTÕES", "CASA", "BOLETOS", "OUTROS"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amount": { "type": "number" },
+        "dueDay": { "type": "number" },
+        "paid": { "type": "boolean" },
+        "seriesId": { "type": "string", "maxLength": 64 },
+        "installmentCurrent": { "type": "number" },
+        "installmentTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "monthIndex",
+        "category",
+        "description",
+        "amount",
+        "dueDay",
+        "paid",
+        "seriesId",
+        "installmentCurrent",
+        "installmentTotal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaPurchase": {
+      "title": "VaPurchase",
+      "description": "Monthly supermarket or food purchase deducted from VA balances or cash.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthIndex": { "type": "number" },
+        "store": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "amount": { "type": "number" },
+        "payer": { "type": "string", "enum": ["LETÍCIA VA", "WANDERSON VA", "DINHEIRO"] },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "note": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "monthIndex",
+        "store",
+        "amount",
+        "payer",
+        "date",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner profile document."
+    },
+    "/users/{userId}/finance_settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/FinanceSettings" },
+      "description": "Global 2027 plan configuration and Caixa installment settings."
+    },
+    "/users/{userId}/months/{monthId}": {
+      "schema": { "$ref": "#/entities/MonthlyConfig" },
+      "description": "Per-month salary, VA budget, and Caixa paid status."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseItem" },
+      "description": "Monthly bills, loans, cards, and installment entries."
+    },
+    "/users/{userId}/va_purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/VaPurchase" },
+      "description": "Supermarket and grocery purchases linked to monthly VA budgets."
+    }
+  }
+}

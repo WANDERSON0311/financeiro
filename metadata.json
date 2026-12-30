@@ -1,0 +1,6 @@
+{
+  "name": "Finanças 2027 — Wanderson & Letícia",
+  "description": "Sistema de planejamento financeiro pessoal e familiar de 2027 com visual iOS Liquid Glass, parcelamento inteligente da Caixa (R$ 3.500), controle de vale-alimentação mensal e projeção dos 12 meses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

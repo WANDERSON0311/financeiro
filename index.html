@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finanças 2027 — Wanderson &amp; Letícia</title>
+    <meta name="description" content="Sistema de planejamento financeiro pessoal e familiar de 2027 com visual iOS Liquid Glass, parcelamento inteligente da Caixa, controle de vale-alimentação mensal e projeção dos 12 meses." />
+    <meta property="og:title" content="Finanças 2027 — Wanderson &amp; Letícia" />
+    <meta property="og:description" content="Sistema de planejamento financeiro pessoal e familiar de 2027 com visual iOS Liquid Glass, parcelamento inteligente da Caixa e controle de VA." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('financas_2027_theme');
+          if (saved !== 'light') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-[#0A84FF]/30 selection:text-slate-950 dark:selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

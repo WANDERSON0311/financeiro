@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFinanceSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'householdName', 'year', 'caixaTotal', 'caixaInstallments',
+          'caixaMonthlyRate', 'caixaStartMonth', 'caixaDueDay', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'householdName', 'year', 'caixaTotal', 'caixaInstallments',
+          'caixaMonthlyRate', 'caixaStartMonth', 'caixaDueDay', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.householdName is string && data.householdName.size() >= 1 && data.householdName.size() <= 80
+        && data.year is number && data.year >= 2025 && data.year <= 2035
+        && data.caixaTotal is number && data.caixaTotal >= 0 && data.caixaTotal <= 1000000
+        && data.caixaInstallments is number && data.caixaInstallments >= 1 && data.caixaInstallments <= 24
+        && data.caixaMonthlyRate is number && data.caixaMonthlyRate >= 0 && data.caixaMonthlyRate <= 30
+        && data.caixaStartMonth is number && data.caixaStartMonth >= 0 && data.caixaStartMonth <= 11
+        && data.caixaDueDay is number && data.caixaDueDay >= 1 && data.caixaDueDay <= 31
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMonthlyConfig(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'monthIndex', 'year', 'salaryWanderson', 'salaryLeticia',
+          'extraIncome', 'vaLeticia', 'vaWanderson', 'caixaPaid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'monthIndex', 'year', 'salaryWanderson', 'salaryLeticia',
+          'extraIncome', 'vaLeticia', 'vaWanderson', 'caixaPaid', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.monthIndex is number && data.monthIndex >= 0 && data.monthIndex <= 11
+        && data.year is number && data.year >= 2025 && data.year <= 2035
+        && data.salaryWanderson is number && data.salaryWanderson >= 0 && data.salaryWanderson <= 1000000
+        && data.salaryLeticia is number && data.salaryLeticia >= 0 && data.salaryLeticia <= 1000000
+        && data.extraIncome is number && data.extraIncome >= 0 && data.extraIncome <= 1000000
+        && data.vaLeticia is number && data.vaLeticia >= 0 && data.vaLeticia <= 100000
+        && data.vaWanderson is number && data.vaWanderson >= 0 && data.vaWanderson <= 100000
+        && data.caixaPaid is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpenseItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'monthIndex', 'category', 'description', 'amount', 'dueDay',
+          'paid', 'seriesId', 'installmentCurrent', 'installmentTotal', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'monthIndex', 'category', 'description', 'amount', 'dueDay',
+          'paid', 'seriesId', 'installmentCurrent', 'installmentTotal', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.monthIndex is number && data.monthIndex >= 0 && data.monthIndex <= 11
+        && data.category in ['EMPRÉSTIMOS', 'CARTÕES', 'CASA', 'BOLETOS', 'OUTROS']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 120
+        && data.amount is number && data.amount >= 0 && data.amount <= 1000000
+        && data.dueDay is number && data.dueDay >= 1 && data.dueDay <= 31
+        && data.paid is bool
+        && data.seriesId is string && data.seriesId.size() <= 64
+        && data.installmentCurrent is number && data.installmentCurrent >= 0 && data.installmentCurrent <= 60
+        && data.installmentTotal is number && data.installmentTotal >= 0 && data.installmentTotal <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaPurchase(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'monthIndex', 'store', 'amount', 'payer', 'date', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'monthIndex', 'store', 'amount', 'payer', 'date', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.monthIndex is number && data.monthIndex >= 0 && data.monthIndex <= 11
+        && data.store is string && data.store.size() >= 1 && data.store.size() <= 100
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000
+        && data.payer in ['LETÍCIA VA', 'WANDERSON VA', 'DINHEIRO']
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.note is string && data.note.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isVerified() && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerified() && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isValidId(userId) && isVerified() && isOwner(userId);
+
+      match /finance_settings/{settingsId} {
+        allow get: if isValidId(userId) && isValidId(settingsId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(settingsId) && isVerified() && isOwner(userId)
+          && isValidFinanceSettings(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(settingsId) && isVerified() && isOwner(userId)
+          && isValidFinanceSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'householdName', 'year', 'caixaTotal', 'caixaInstallments',
+            'caixaMonthlyRate', 'caixaStartMonth', 'caixaDueDay', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(settingsId) && isVerified() && isOwner(userId);
+      }
+
+      match /months/{monthId} {
+        allow get: if isValidId(userId) && isValidId(monthId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(monthId) && isVerified() && isOwner(userId)
+          && isValidMonthlyConfig(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(monthId) && isVerified() && isOwner(userId)
+          && isValidMonthlyConfig(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'salaryWanderson', 'salaryLeticia', 'extraIncome',
+            'vaLeticia', 'vaWanderson', 'caixaPaid', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(monthId) && isVerified() && isOwner(userId);
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isValidId(userId) && isValidId(expenseId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(expenseId) && isVerified() && isOwner(userId)
+          && isValidExpenseItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(expenseId) && isVerified() && isOwner(userId)
+          && isValidExpenseItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['paid', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'monthIndex', 'category', 'description', 'amount', 'dueDay',
+              'paid', 'seriesId', 'installmentCurrent', 'installmentTotal', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(expenseId) && isVerified() && isOwner(userId);
+      }
+
+      match /va_purchases/{purchaseId} {
+        allow get: if isValidId(userId) && isValidId(purchaseId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(purchaseId) && isVerified() && isOwner(userId)
+          && isValidVaPurchase(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(purchaseId) && isVerified() && isOwner(userId)
+          && isValidVaPurchase(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'monthIndex', 'store', 'amount', 'payer', 'date', 'note', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(purchaseId) && isVerified() && isOwner(userId);
+      }
+    }
+  }
+}
