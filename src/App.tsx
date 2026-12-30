@@ -146,8 +146,20 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
       showToast('Conta Google conectada.');
-    } catch {
-      showToast('Login cancelado ou bloqueado pelo navegador.');
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? '';
+      const signInErrors: Record<string, string> = {
+        'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups para este site e tente de novo.',
+        'auth/cancelled-popup-request': 'Login interrompido: outra tentativa já estava aberta.',
+        'auth/popup-closed-by-user': 'Login cancelado antes de concluir.',
+        'auth/unauthorized-domain': 'Este endereço não está autorizado no Firebase Authentication.',
+        'auth/operation-not-allowed': 'O login com Google não está ativado no Firebase Authentication.',
+        'auth/network-request-failed': 'Falha de conexão com o Google. Verifique a internet e tente novamente.',
+      };
+      showToast(
+        signInErrors[code] ??
+          (code ? `Falha no login (${code}).` : 'Login cancelado ou bloqueado pelo navegador.'),
+      );
     }
   };
 
